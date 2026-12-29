@@ -1,11 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#f8edf1">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="منصتي">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -3433,10 +3428,6 @@ select:focus-visible {
    صفحة التسجيل وتسجيل الدخول
 ===================================== */
 
-.auth-page[hidden] {
-  display: none !important;
-}
-
 .auth-page {
   display: none;
   min-height: 100vh;
@@ -3633,194 +3624,96 @@ select:focus-visible {
   box-shadow: 0 7px 16px rgba(146, 113, 141, 0.22);
 }
 
-/* Mobile sidebar control */
+/* إصلاح القائمة الجانبية على الهاتف */
 @media (max-width: 768px) {
 
-  .sidebar {
+  #sidebar {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
     width: min(280px, 82vw);
-    max-width: 82vw;
     z-index: 1000;
-    transform: translateX(100%);
     transition: transform 0.3s ease;
-    overflow-y: auto;
   }
 
-  .sidebar.open {
-    transform: translateX(0);
+  #sidebar.collapsed {
+    transform: translateX(100%);
   }
 
-  .sidebar-toggle {
+  #main {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  #main.expanded {
+    margin-right: 0;
+    width: 100%;
+  }
+
+  #menuToggle {
     position: fixed;
     top: 12px;
     right: 12px;
-    z-index: 1102;
+    z-index: 1101;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: 12px;
     background: #8b5268;
     color: white;
-    font-size: 23px;
-    cursor: pointer;
-    box-shadow: 0 3px 12px #0002;
+    border: none;
+    border-radius: 12px;
+    font-size: 22px;
   }
 
-  .sidebar-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    background: rgba(0,0,0,0.35);
+  .topbar {
+    padding-right: 65px;
   }
 
-  .sidebar-overlay.active {
-    display: block;
-  }
-
-  body.sidebar-open {
-    overflow: hidden;
-  }
-}
-
-@media (min-width: 769px) {
-  .sidebar-toggle {
-    display: none;
-  }
 }
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
-<!-- صفحة التسجيل وتسجيل الدخول: خارج التطبيق حتى لا تظهر مع صفحات التنقل -->
-<section class="auth-page" id="authPage">
+<div id="welcomePage" style="
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+  background:linear-gradient(135deg,#fff8f3,#f8edf4);
+  direction:rtl;
+">
+  <h1 style="color:#805c75;">مرحباً بك في منصتي ✨</h1>
 
-  <div class="auth-container">
+  <p style="color:#8e7b88;margin:12px 0 25px;">
+    مساحتك الخاصة لتنظيم كل جوانب حياتك.
+  </p>
 
-    <div class="auth-brand">
-      <h1>منصتي ✦</h1>
-      <p>مساحتك الخاصة لتنظيم كل جوانب الحياة</p>
-    </div>
-
-    <!-- إنشاء حساب -->
-    <div class="auth-card" id="registerCard">
-
-      <h2>إنشاء حساب جديد</h2>
-      <p>ابدئي رحلتك معنا!</p>
-
-      <form id="registerForm">
-
-        <label for="registerName">الاسم الكامل</label>
-        <input type="text" id="registerName" required
-               placeholder="اكتبي اسمك الكامل">
-
-        <label for="registerUsername">اسم المستخدم</label>
-        <input type="text" id="registerUsername" required
-               placeholder="اختاري اسم مستخدم">
-
-        <label for="registerEmail">البريد الإلكتروني</label>
-        <input type="email" id="registerEmail" required
-               placeholder="example@email.com">
-
-        <label for="registerBirthdate">تاريخ الميلاد</label>
-        <input type="date" id="registerBirthdate" required>
-
-        <label for="registerPassword">كلمة المرور</label>
-        <input type="password" id="registerPassword"
-               minlength="8" required placeholder="8 أحرف على الأقل">
-
-        <label for="confirmPassword">تأكيد كلمة المرور</label>
-        <input type="password" id="confirmPassword"
-               minlength="8" required placeholder="أعيدي كتابة كلمة المرور">
-
-        <label class="auth-check">
-          <input type="checkbox" id="acceptTerms" required>
-          أوافق على شروط الاستخدام وسياسة الخصوصية
-        </label>
-
-        <button type="submit">إنشاء حساب</button>
-
-      </form>
-
-      <p class="auth-switch">
-        لديك حساب بالفعل؟
-        <a href="#" onclick="showLogin(); return false;">تسجيل الدخول</a>
-      </p>
-
-    </div>
-
-    <!-- تسجيل الدخول -->
-    <div class="auth-card" id="loginCard" hidden>
-
-      <h2>مرحباً بعودتك!</h2>
-      <p>سجّلي الدخول إلى مساحتك الخاصة</p>
-
-      <form id="loginForm">
-
-        <label for="loginEmail">البريد الإلكتروني</label>
-        <input type="email" id="loginEmail" required>
-
-        <label for="loginPassword">كلمة المرور</label>
-        <input type="password" id="loginPassword" required>
-
-        <button type="submit">تسجيل الدخول</button>
-
-      </form>
-
-      <p class="auth-switch">
-        <a href="#" onclick="showRegister(); return false;">إنشاء حساب جديد</a>
-      </p>
-
-      <p class="auth-switch">
-        <a href="#" onclick="showResetPassword(); return false;">
-          نسيت كلمة المرور؟
-        </a>
-      </p>
-
-    </div>
-
-    <!-- استعادة كلمة المرور -->
-    <div class="auth-card" id="resetCard" hidden>
-
-      <h2>استعادة كلمة المرور</h2>
-      <p>أدخلي بريدك الإلكتروني لإرسال رابط الاستعادة.</p>
-
-      <form id="resetForm">
-        <label for="resetEmail">البريد الإلكتروني</label>
-        <input type="email" id="resetEmail" required>
-        <button type="submit">إرسال رابط الاستعادة</button>
-      </form>
-
-      <p class="auth-switch">
-        <a href="#" onclick="showLogin(); return false;">العودة لتسجيل الدخول</a>
-      </p>
-
-    </div>
-
-  </div>
-
-</section>
-
+  <button onclick="showRegisterPage()" style="
+    padding:14px 30px;
+    border:0;
+    border-radius:13px;
+    background:linear-gradient(135deg,#b98eaa,#92718d);
+    color:white;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+  ">
+    إنشاء حساب جديد
+  </button>
+</div>
 <div class="app" id="mainApp" hidden>
 <!-- =======================================
      القائمة الجانبية
 ======================================= -->
-<button class="sidebar-toggle"
-        id="sidebarToggle"
-        aria-label="فتح القائمة"
-        aria-expanded="false">
-  ☰
-</button>
 
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
 <aside class="sidebar" id="sidebar">
 
   <div class="logo">
@@ -3919,7 +3812,6 @@ select:focus-visible {
       ♧
     </button>
     <button class="icon-button" id="themeToggle" title="تغيير المظهر">☾</button>
-    <button class="icon-button" id="logoutButton" type="button" onclick="logoutUser()" title="تسجيل الخروج" aria-label="تسجيل الخروج">⎋</button>
   </div>
 
 </header>
@@ -4052,7 +3944,120 @@ select:focus-visible {
 </section>
 
 <!-- صفحة التسجيل وتسجيل الدخول -->
+<section class="auth-page" id="authPage">
 
+  <div class="auth-container">
+
+    <div class="auth-brand">
+      <h1>منصتي ✦</h1>
+      <p>مساحتك الخاصة لتنظيم كل جوانب الحياة</p>
+    </div>
+
+    <!-- إنشاء حساب -->
+    <div class="auth-card" id="registerCard">
+
+      <h2>إنشاء حساب جديد</h2>
+      <p>ابدئي رحلتك معنا!</p>
+
+      <form id="registerForm">
+
+        <label for="registerName">الاسم الكامل</label>
+        <input type="text" id="registerName" required
+               placeholder="اكتبي اسمك الكامل">
+
+        <label for="registerUsername">اسم المستخدم</label>
+        <input type="text" id="registerUsername" required
+               placeholder="اختاري اسم مستخدم">
+
+        <label for="registerEmail">البريد الإلكتروني</label>
+        <input type="email" id="registerEmail" required
+               placeholder="example@email.com">
+
+        <label for="registerBirthdate">تاريخ الميلاد</label>
+        <input type="date" id="registerBirthdate" required>
+
+        <label for="registerPassword">كلمة المرور</label>
+        <input type="password" id="registerPassword"
+               minlength="8" required placeholder="8 أحرف على الأقل">
+
+        <label for="confirmPassword">تأكيد كلمة المرور</label>
+        <input type="password" id="confirmPassword"
+               minlength="8" required placeholder="أعيدي كتابة كلمة المرور">
+
+        <label class="auth-check">
+          <input type="checkbox" id="acceptTerms" required>
+          أوافق على شروط الاستخدام وسياسة الخصوصية
+        </label>
+
+        <button type="submit">إنشاء حساب</button>
+
+      </form>
+
+      <p class="auth-switch">
+        لديك حساب بالفعل؟
+        <a href="#" onclick="showLogin(); return false;">تسجيل الدخول</a>
+      </p>
+
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <div class="auth-card" id="loginCard" hidden>
+
+      <h2>مرحباً بعودتك!</h2>
+      <button
+      type="button"
+      class="home-register-btn"
+      onclick="openAuthPage()">
+      إنشاء حساب جديد / تسجيل الدخول
+     ✦
+</button>
+      <p>سجّلي الدخول إلى مساحتك الخاصة</p>
+
+      <form id="loginForm">
+
+        <label for="loginEmail">البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" required>
+
+        <label for="loginPassword">كلمة المرور</label>
+        <input type="password" id="loginPassword" required>
+
+        <button type="submit">تسجيل الدخول</button>
+
+      </form>
+
+      <p class="auth-switch">
+        <a href="#" onclick="showRegister(); return false;">إنشاء حساب جديد</a>
+      </p>
+
+      <p class="auth-switch">
+        <a href="#" onclick="showResetPassword(); return false;">
+          نسيت كلمة المرور؟
+        </a>
+      </p>
+
+    </div>
+
+    <!-- استعادة كلمة المرور -->
+    <div class="auth-card" id="resetCard" hidden>
+
+      <h2>استعادة كلمة المرور</h2>
+      <p>أدخلي بريدك الإلكتروني لإرسال رابط الاستعادة.</p>
+
+      <form id="resetForm">
+        <label for="resetEmail">البريد الإلكتروني</label>
+        <input type="email" id="resetEmail" required>
+        <button type="submit">إرسال رابط الاستعادة</button>
+      </form>
+
+      <p class="auth-switch">
+        <a href="#" onclick="showLogin(); return false;">العودة لتسجيل الدخول</a>
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
 
 <!-- =======================================
      مساحة الدراسة
@@ -5142,11 +5147,9 @@ select:focus-visible {
 
 <script>
 
-
 /* =========================================
    1. أدوات التخزين المحلي
 ========================================= */
-
 
 const STORAGE_KEY = "myPlanner_v1";
 
@@ -5275,14 +5278,14 @@ function openPage(pageId) {
     topTitle.textContent = titles[pageId] || "منصتي";
   }
 
-  // إغلاق القائمة الجانبية على الهاتف
-  if (window.innerWidth <= 650) {
-    const sidebar = document.getElementById("sidebar");
+// إغلاق القائمة الجانبية على الهاتف
+  if (window.innerWidth <= 768) {
+  const sidebar = document.getElementById("sidebar");
+  const main = document.getElementById("main");
 
-    if (sidebar) {
-      sidebar.classList.add("collapsed");
-    }
-  }
+  if (sidebar) sidebar.classList.add("collapsed");
+  if (main) main.classList.add("expanded");
+}
 
   // تحميل محتوى الصفحة المناسبة
   switch (pageId) {
@@ -5345,12 +5348,22 @@ document.querySelectorAll("[data-page]").forEach(element => {
    4. إظهار وإخفاء القائمة
 ========================================= */
 
-document.getElementById("menuToggle").addEventListener("click", () => {
-  const sidebar = document.getElementById("sidebar");
-  const main = document.getElementById("main");
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+const main = document.getElementById("main");
+
+menuToggle.addEventListener("click", () => {
+
+  const isMobile = window.innerWidth <= 768;
 
   sidebar.classList.toggle("collapsed");
-  main.classList.toggle("expanded");
+
+  if (isMobile) {
+    main.classList.toggle("expanded");
+  } else {
+    main.classList.toggle("expanded");
+  }
+
 });
 
 /* =========================================
@@ -8073,7 +8086,7 @@ setTheme(appData.theme || "light");
 renderDashboard();
 renderProfile();
 renderCalendar();
-renderNotesBoard();
+renderNotes();
 renderCustomElements();
 
 /* =======================================
@@ -10720,222 +10733,50 @@ function renderStatisticsCharts(data) {
 ========================================== */
 
 // 1. ضعي رابط مشروع Supabase هنا
-const SUPABASE_URL = "https://cqgiiugfnjtdbqbcmvpj.supabase.co";
+const SUPABASE_URL = "";
 
 // 2. ضعي المفتاح العام Publishable Key هنا
-const SUPABASE_KEY = "sb_publishable_-zNKyf4vClCV4R8I-HI7sA_zlRYtCIj";
+const SUPABASE_KEY = "";
 
 // 3. تهيئة الاتصال بقاعدة البيانات
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+// سنضيف كود الاتصال هنا بعد إنشاء المشروع.
 
-
-// إدارة واجهة الحساب: التطبيق للمستخدم المسجل فقط.
-function showMainApp() {
-    const authPage = document.getElementById("authPage");
-    const mainApp = document.getElementById("mainApp");
-    if (authPage) { authPage.hidden = true; authPage.style.display = "none"; }
-    if (mainApp) mainApp.hidden = false;
+// 4. إنشاء حساب جديد
+async function registerUser() {
+  // SUPABASE REGISTER CODE
 }
 
-function showLoggedOutPage(mode = "login") {
-    const authPage = document.getElementById("authPage");
-    const mainApp = document.getElementById("mainApp");
-    if (mainApp) mainApp.hidden = true;
-    if (authPage) { authPage.hidden = false; authPage.style.display = "flex"; }
-    if (mode === "register") showRegister(); else showLogin();
-    window.scrollTo({ top: 0, behavior: "auto" });
+// 5. تسجيل الدخول
+async function loginUser() {
+  // SUPABASE LOGIN CODE
 }
 
-async function registerUser(event) {
-    event.preventDefault();
-    const name = document.getElementById("registerName").value.trim();
-    const username = document.getElementById("registerUsername").value.trim();
-    const email = document.getElementById("registerEmail").value.trim();
-    const birthdate = document.getElementById("registerBirthdate").value;
-    const password = document.getElementById("registerPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    if (password !== confirmPassword) { alert("كلمتا المرور غير متطابقتين."); return; }
-    try {
-        const { data, error } = await supabaseClient.auth.signUp({
-            email, password,
-            options: { data: { display_name: name, username, birth_date: birthdate } }
-        });
-        if (error) throw error;
-        if (data.session) {
-            alert("تم إنشاء حسابك بنجاح!");
-            showMainApp();
-        } else {
-            alert("تم إنشاء الحساب. تحققي من بريدك الإلكتروني لتأكيد الحساب، ثم سجّلي الدخول.");
-            showLoggedOutPage("login");
-        }
-    } catch (error) { alert("تعذر إنشاء الحساب: " + error.message); }
+// 6. استعادة كلمة المرور
+async function resetUserPassword() {
+  // SUPABASE RESET PASSWORD CODE
 }
 
-async function loginUser(event) {
-    event.preventDefault();
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-    try {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        alert("تم تسجيل الدخول بنجاح!");
-        showMainApp();
-    } catch (error) { alert("تعذر تسجيل الدخول: " + error.message); }
+// 7. التحقق من جلسة المستخدم
+async function checkUserSession() {
+  // SUPABASE SESSION CODE
 }
 
-async function resetUserPassword(event) {
-    event.preventDefault();
-    const email = document.getElementById("resetEmail").value.trim();
-    try {
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
-        if (error) throw error;
-        alert("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.");
-    } catch (error) { alert("تعذر إرسال الرابط: " + error.message); }
-}
-
+// 8. تسجيل الخروج
 async function logoutUser() {
-    try {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) throw error;
-        showLoggedOutPage("login");
-        alert("تم تسجيل الخروج.");
-    } catch (error) { alert("تعذر تسجيل الخروج: " + error.message); }
+  // SUPABASE LOGOUT CODE
 }
+function openAuthPage() {
+  const authPage = document.querySelector(".auth-page");
 
-// إظهار واجهة إنشاء الحساب
-function showRegister() {
-  const registerCard = document.getElementById("registerCard");
-  const loginCard = document.getElementById("loginCard");
-  const resetCard = document.getElementById("resetCard");
+  if (!authPage) return;
 
-  if (registerCard) registerCard.hidden = false;
-  if (loginCard) loginCard.hidden = true;
-  if (resetCard) resetCard.hidden = true;
-}
+  document.getElementById("mainApp").hidden = true;
 
-// إظهار واجهة تسجيل الدخول
-function showLogin() {
-  const registerCard = document.getElementById("registerCard");
-  const loginCard = document.getElementById("loginCard");
-  const resetCard = document.getElementById("resetCard");
+  authPage.style.display = "flex";
 
-  if (registerCard) registerCard.hidden = true;
-  if (loginCard) loginCard.hidden = false;
-  if (resetCard) resetCard.hidden = true;
-}
-
-// إظهار واجهة استعادة كلمة المرور
-function showResetPassword() {
-  const registerCard = document.getElementById("registerCard");
-  const loginCard = document.getElementById("loginCard");
-  const resetCard = document.getElementById("resetCard");
-
-  if (registerCard) registerCard.hidden = true;
-  if (loginCard) loginCard.hidden = true;
-  if (resetCard) resetCard.hidden = false;
-}
-
-async function testSupabaseConnection() {
-    try {
-        const { data, error } = await supabaseClient
-            .from("profiles")
-            .select("id")
-            .limit(1);
-
-        if (error) {
-            console.error("Supabase connection error:", error.message);
-            return;
-        }
-
-        console.log("Supabase connected successfully!");
-    } catch (err) {
-        console.error("Connection failed:", err);
-    }
-}
-
-testSupabaseConnection();
-
-// ربط نموذج إنشاء الحساب
-document.getElementById("registerForm")
-    .addEventListener("submit", registerUser);
-
-// ربط نموذج تسجيل الدخول
-document.getElementById("loginForm")
-    .addEventListener("submit", loginUser);
-
-// ربط نموذج استعادة كلمة المرور
-document.getElementById("resetForm")
-    .addEventListener("submit", resetUserPassword);
-
-// مزامنة واجهة التطبيق مع جلسة Supabase عند الفتح والتغيير
-supabaseClient.auth.onAuthStateChange((_event, session) => {
-    if (session) showMainApp();
-    else showLoggedOutPage("login");
-});
-
-(async function initializeAuthentication() {
-    try {
-        const { data, error } = await supabaseClient.auth.getSession();
-        if (error) throw error;
-        if (data.session) showMainApp();
-        else showLoggedOutPage("login");
-    } catch (error) {
-        console.error("Session error:", error.message);
-        showLoggedOutPage("login");
-    }
-})();
-
-
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("App ready"))
-      .catch(error => console.error("SW error:", error));
-  });
+  showRegister();
 }
 </script>
-
-const sidebar = document.getElementById("sidebar");
-const sidebarToggle = document.getElementById("sidebarToggle");
-const sidebarOverlay = document.getElementById("sidebarOverlay");
-
-function closeSidebar() {
-  sidebar?.classList.remove("open");
-  sidebarOverlay?.classList.remove("active");
-  document.body.classList.remove("sidebar-open");
-
-  if (sidebarToggle) {
-    sidebarToggle.textContent = "☰";
-    sidebarToggle.setAttribute("aria-expanded", "false");
-  }
-}
-
-sidebarToggle?.addEventListener("click", () => {
-  const isOpen = sidebar.classList.toggle("open");
-
-  sidebarOverlay?.classList.toggle("active", isOpen);
-  document.body.classList.toggle("sidebar-open", isOpen);
-
-  sidebarToggle.textContent = isOpen ? "✕" : "☰";
-  sidebarToggle.setAttribute("aria-expanded", String(isOpen));
-});
-
-sidebarOverlay?.addEventListener("click", closeSidebar);
-
-sidebar?.querySelectorAll("a, button").forEach(item => {
-  item.addEventListener("click", () => {
-    if (window.innerWidth <= 768) closeSidebar();
-  });
-});
-
-window.addEventListener("resize", () => {
-  if (window.innerWidth > 768) closeSidebar();
-});
 
 </body>
 </html>
