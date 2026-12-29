@@ -3695,7 +3695,7 @@ select:focus-visible {
     مساحتك الخاصة لتنظيم كل جوانب حياتك.
   </p>
 
-  <button onclick="showRegisterPage()" style="
+  <button onclick="showRegister()" style="
     padding:14px 30px;
     border:0;
     border-radius:13px;
@@ -5145,6 +5145,7 @@ select:focus-visible {
      JavaScript
 ======================================= -->
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 /* =========================================
@@ -8086,7 +8087,7 @@ setTheme(appData.theme || "light");
 renderDashboard();
 renderProfile();
 renderCalendar();
-renderNotes();
+renderNotesBoard();
 renderCustomElements();
 
 /* =======================================
@@ -10728,54 +10729,298 @@ function renderStatisticsCharts(data) {
 }
 
 /* ==========================================
-   SUPABASE CONNECTION
-   مكان ربط قاعدة البيانات لاحقاً
+   SUPABASE AUTHENTICATION
 ========================================== */
 
-// 1. ضعي رابط مشروع Supabase هنا
-const SUPABASE_URL = "";
+const SUPABASE_URL = "https://cqgiiugfnjtdbqbcmvpj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-zNKyf4vClCV4R8I-HI7sA_zlRYtCIj";
 
-// 2. ضعي المفتاح العام Publishable Key هنا
-const SUPABASE_KEY = "";
+let supabaseClient = null;
+let currentAuthUser = null;
 
-// 3. تهيئة الاتصال بقاعدة البيانات
-// سنضيف كود الاتصال هنا بعد إنشاء المشروع.
+function authMessage(formId, message, type = "info") {
+  const form = document.getElementById(formId);
+  if (!form) return;
 
-// 4. إنشاء حساب جديد
-async function registerUser() {
-  // SUPABASE REGISTER CODE
+  let box = form.querySelector(".auth-feedback");
+  if (!box) {
+    box = document.createElement("p");
+    box.className = "auth-feedback";
+    box.setAttribute("role", "status");
+    box.style.cssText = "margin:12px 0 0;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.7;text-align:center;";
+    form.appendChild(box);
+  }
+
+  box.textContent = message;
+  box.style.background = type === "error" ? "#fff0f0" : "#f1f8f2";
+  box.style.color = type === "error" ? "#a52b35" : "#326b43";
 }
 
-// 5. تسجيل الدخول
-async function loginUser() {
-  // SUPABASE LOGIN CODE
+function clearAuthMessage(formId) {
+  const form = document.getElementById(formId);
+  const box = form && form.querySelector(".auth-feedback");
+  if (box) box.remove();
 }
 
-// 6. استعادة كلمة المرور
-async function resetUserPassword() {
-  // SUPABASE RESET PASSWORD CODE
+function showAuthCard(cardId) {
+  ["registerCard", "loginCard", "resetCard"].forEach(id => {
+    const card = document.getElementById(id);
+    if (card) card.hidden = id !== cardId;
+  });
+
+  const authPage = document.getElementById("authPage");
+  if (authPage) authPage.style.display = "flex";
+
+  const welcome = document.getElementById("welcomePage");
+  if (welcome) welcome.style.display = "none";
+
+  const mainApp = document.getElementById("mainApp");
+  if (mainApp) mainApp.hidden = true;
 }
 
-// 7. التحقق من جلسة المستخدم
+function showRegister() {
+  showAuthCard("registerCard");
+}
+
+function showLogin() {
+  showAuthCard("loginCard");
+}
+
+function showResetPassword() {
+  showAuthCard("resetCard");
+}
+
+function showMainApplication(user) {
+  currentAuthUser = user || null;
+
+  const welcome = document.getElementById("welcomePage");
+  const authPage = document.getElementById("authPage");
+  const mainApp = document.getElementById("mainApp");
+
+  if (welcome) welcome.style.display = "none";
+  if (authPage) authPage.style.display = "none";
+  if (mainApp) mainApp.hidden = false;
+
+  if (user && user.user_metadata) {
+    const fullName = user.user_metadata.full_name || user.user_metadata.username;
+    if (fullName && appData && appData.profile) {
+      appData.profile.name = fullName;
+      saveData();
+      if (typeof renderProfile === "function") renderProfile();
+    }
+  }
+
+  if (typeof openPage === "function") openPage("dashboard");
+}
+
+function getSupabaseClient() {
+  if (supabaseClient) return supabaseClient;
+
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    throw new Error("تعذر تحميل مكتبة الاتصال. تحققي من اتصال الإنترنت ثم أعيدي تحميل الصفحة.");
+  }
+
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  return supabaseClient;
+}
+
+async function registerUser(event) {
+  if (event) event.preventDefault();
+  clearAuthMessage("registerForm");
+
+  const fullName = document.getElementById("registerName").value.trim();
+  const username = document.getElementById("registerUsername").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const birthdate = document.getElementById("registerBirthdate").value;
+  const password = document.getElementById("registerPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  const accepted = document.getElementById("acceptTerms").checked;
+
+  if (!fullName || !username || !email || !birthdate || !password) {
+    authMessage("registerForm", "يرجى ملء جميع الحقول.", "error");
+    return;
+  }
+
+  if (password.length < 8) {
+    authMessage("registerForm", "كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.", "error");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    authMessage("registerForm", "كلمتا المرور غير متطابقتين.", "error");
+    return;
+  }
+
+  if (!accepted) {
+    authMessage("registerForm", "يجب الموافقة على شروط الاستخدام وسياسة الخصوصية.", "error");
+    return;
+  }
+
+  const submit = document.querySelector("#registerForm button[type='submit']");
+  const oldText = submit ? submit.textContent : "";
+  if (submit) { submit.disabled = true; submit.textContent = "جارٍ إنشاء الحساب..."; }
+
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          username,
+          birthdate
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session && data.user) {
+      authMessage("registerForm", "تم إنشاء الحساب بنجاح. جارٍ فتح منصتك...");
+      showMainApplication(data.user);
+    } else {
+      showLogin();
+      const loginEmail = document.getElementById("loginEmail");
+      if (loginEmail) loginEmail.value = email;
+      authMessage("loginForm", "تم إنشاء الحساب. تحققي من بريدك الإلكتروني لتأكيده، ثم سجّلي الدخول.");
+    }
+  } catch (error) {
+    let message = error && error.message ? error.message : "حدث خطأ غير متوقع أثناء إنشاء الحساب.";
+    if (/already registered|already been registered/i.test(message)) {
+      message = "هذا البريد مسجل بالفعل. انتقلي إلى تسجيل الدخول.";
+    }
+    authMessage("registerForm", message, "error");
+  } finally {
+    if (submit) { submit.disabled = false; submit.textContent = oldText || "إنشاء حساب"; }
+  }
+}
+
+async function loginUser(event) {
+  if (event) event.preventDefault();
+  clearAuthMessage("loginForm");
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    authMessage("loginForm", "أدخلي البريد الإلكتروني وكلمة المرور.", "error");
+    return;
+  }
+
+  const submit = document.querySelector("#loginForm button[type='submit']");
+  const oldText = submit ? submit.textContent : "";
+  if (submit) { submit.disabled = true; submit.textContent = "جارٍ تسجيل الدخول..."; }
+
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (!data.user) throw new Error("لم يتم العثور على بيانات الحساب.");
+    showMainApplication(data.user);
+  } catch (error) {
+    let message = error && error.message ? error.message : "تعذر تسجيل الدخول.";
+    if (/invalid login credentials/i.test(message)) {
+      message = "البريد الإلكتروني أو كلمة المرور غير صحيحة، أو لم يتم تأكيد البريد بعد.";
+    }
+    authMessage("loginForm", message, "error");
+  } finally {
+    if (submit) { submit.disabled = false; submit.textContent = oldText || "تسجيل الدخول"; }
+  }
+}
+
+async function resetUserPassword(event) {
+  if (event) event.preventDefault();
+  clearAuthMessage("resetForm");
+
+  const email = document.getElementById("resetEmail").value.trim();
+  if (!email) {
+    authMessage("resetForm", "أدخلي بريدك الإلكتروني أولاً.", "error");
+    return;
+  }
+
+  const submit = document.querySelector("#resetForm button[type='submit']");
+  const oldText = submit ? submit.textContent : "";
+  if (submit) { submit.disabled = true; submit.textContent = "جارٍ الإرسال..."; }
+
+  try {
+    const client = getSupabaseClient();
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+    if (error) throw error;
+    authMessage("resetForm", "إذا كان البريد مرتبطاً بحساب، فسيصلك رابط استعادة كلمة المرور.");
+  } catch (error) {
+    authMessage("resetForm", error.message || "تعذر إرسال رابط الاستعادة.", "error");
+  } finally {
+    if (submit) { submit.disabled = false; submit.textContent = oldText || "إرسال رابط الاستعادة"; }
+  }
+}
+
 async function checkUserSession() {
-  // SUPABASE SESSION CODE
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+
+    if (data.session && data.session.user) {
+      showMainApplication(data.session.user);
+    } else {
+      const welcome = document.getElementById("welcomePage");
+      const authPage = document.getElementById("authPage");
+      const mainApp = document.getElementById("mainApp");
+      if (welcome) welcome.style.display = "flex";
+      if (authPage) authPage.style.display = "none";
+      if (mainApp) mainApp.hidden = true;
+    }
+  } catch (error) {
+    console.error("Supabase session check:", error);
+    const welcome = document.getElementById("welcomePage");
+    if (welcome) welcome.style.display = "flex";
+    authMessage("loginForm", error.message || "تعذر التحقق من جلسة الحساب.", "error");
+  }
 }
 
-// 8. تسجيل الخروج
 async function logoutUser() {
-  // SUPABASE LOGOUT CODE
+  try {
+    const client = getSupabaseClient();
+    const { error } = await client.auth.signOut();
+    if (error) throw error;
+
+    currentAuthUser = null;
+    const welcome = document.getElementById("welcomePage");
+    const authPage = document.getElementById("authPage");
+    const mainApp = document.getElementById("mainApp");
+    if (mainApp) mainApp.hidden = true;
+    if (authPage) authPage.style.display = "none";
+    if (welcome) welcome.style.display = "flex";
+  } catch (error) {
+    alert(error.message || "تعذر تسجيل الخروج.");
+  }
 }
+
 function openAuthPage() {
-  const authPage = document.querySelector(".auth-page");
-
-  if (!authPage) return;
-
-  document.getElementById("mainApp").hidden = true;
-
-  authPage.style.display = "flex";
-
   showRegister();
 }
+
+// ربط النماذج بأحداث الإرسال بعد تحميل عناصر الصفحة
+document.getElementById("registerForm").addEventListener("submit", registerUser);
+document.getElementById("loginForm").addEventListener("submit", loginUser);
+document.getElementById("resetForm").addEventListener("submit", resetUserPassword);
+
+// مراقبة تغيّر حالة الحساب
+try {
+  getSupabaseClient().auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      currentAuthUser = null;
+    }
+  });
+} catch (error) {
+  console.error("Supabase initialization:", error);
+}
+
+// التحقق من وجود جلسة سابقة عند فتح المنصة
+checkUserSession();
 </script>
 
 </body>
