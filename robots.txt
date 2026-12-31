@@ -3,3 +3,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://mnsty.onrender.com/sitemap.xml
+User-agent: OAI-SearchBot
+Allow: /
