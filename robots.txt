@@ -1,0 +1,3 @@
+
+User-agent: *
+Sitemap: https://mnsty.onrender.com/sitemap.xml
